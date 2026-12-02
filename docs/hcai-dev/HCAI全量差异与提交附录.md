@@ -576,3 +576,11 @@ d3c656fb8 hcai: prevent grouped sidebar items from rendering as standalone links
 完整 452 路径清单已按当前工作区 blob 生成并保存在[0.2.26 净差异清单](上游净差异清单-0.2.26-hcai.md#当前工作区相对固定上游的完整非-docs-路径452)；该生成清单与本节历史快照分离。
 
 本版本增量差异和被上游吸收/保留的行为见[上游合并记录-0.2.26-hcai](上游合并记录-0.2.26-hcai.md)。静态冲突检查和版本解析已完成；运行时测试、完整构建、隔离环境验收、远程 CI、CODEOWNER、Release 和部署均未完成，不能把本节作为发布成功证据。
+
+## 2026-12-02：0.2.27-hcai 新基线候选（pending）
+
+第一父 `72eef7887df3bbeb505cd09531dc3a4e7bd6bfa6`、上游 v0.2.27 `4f41f253f4422753ce7ba16f7ad7ab5d0bdf05e5`、共同祖先 `9494105c7e350937a61bd78b3f913a5a10867f58`。上游增量 179 路径，交叉 39 路径；本工作区相对上游完整非 docs 净差异 456 路径，相对第一父 177 路径，包含测试、生成文件、锁文件及有意删除文件。完整双向清单/12 个 HCAI 完整迁移名见[本版净差异](上游净差异清单-0.2.27-hcai.md)，新文档另列，不混入旧计数。
+
+8 个冲突文件（11 个文本 hunk + 1 modify/delete）逐项合并，未整文件 ours/theirs。旧 HCAI 非 docs 差异没有整文件归零；HCAI 首页/插件/价格优先级/凭据隔离/支付返利/图片 MinIO/多节点/发行差异保留。新交叉适配为内容审核 target 预编译及健康隔离、端点感知放行缓存、cluster worker Stop 和三项回归。上游 release-tools VERSION 门控保留为 helper，上游发行 workflow 继续删除；README 保留 HCAI 且更新源码版本。
+
+317 个 HCAI SQL 与 305 个上游 SQL 均原样保留，无新增迁移。Wire 源和生成、前端 lock/workspace 不变，x/image 更新且保留 MinIO。逐项审查/失败和未运行验证见[合并记录](上游合并记录-0.2.27-hcai.md)、[部署前审查](部署前审查-0.2.27-hcai.md)。本节仅候选工作区证据，CI/正式 Release/部署未发生；以前历史快照和提交附录不改写。

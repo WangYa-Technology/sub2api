@@ -537,3 +537,11 @@ API 在 `/api/v1/admin/accounts` 下：`/upstream-billing-rates`、`/upstream-bi
 固定上游 Release `v0.2.26`（`9494105c7e350937a61bd78b3f913a5a10867f58`）合入准备目标版本 `0.2.26-hcai`。上游增加 Anthropic URL image safety、Responses/Chat bridge 工具与终止事件兼容、Antigravity quota 切换、OpenAI WS TTFT/compact 流修复、Grok 免费额度刷新、代理账户计数、usage/help tooltip 视口定位、OAuth/账户用量回归和相关依赖更新。HCAI 合并保留首页/品牌/loading/主题、插件设置持久化、模型广场渠道展示价优先与实际扣费分离、菜单/外链凭据隔离、支付/兑换返利、图片 MinIO/异步用量、企业微信、节点指标、数据库锁/租约/缓存失效广播、双语 locale 以及统一 CI/amd64 发行保护。
 
 本轮逐 hunk 处理 8 个文本冲突；HelpTooltip 同时保留 HCAI 延迟 hover、键盘 focus、maxHeight 和 tooltipClass 与上游 viewport clamp/滚动重算/箭头对齐，AccountsView 同时保留倍率刷新和代理计数竞态保护。Grok/WS/内容审核测试两侧断言均保留。当前只完成静态冲突清理和版本解析，Go/前端运行时测试、数据库/多节点/MinIO/支付/浏览器验收尚未完成；不得将源码存在写成线上验收。详见[上游合并记录-0.2.26-hcai](上游合并记录-0.2.26-hcai.md)、[部署前审查-0.2.26-hcai](部署前审查-0.2.26-hcai.md)和[净差异清单-0.2.26-hcai](上游净差异清单-0.2.26-hcai.md)。
+
+## 2026-12-02：0.2.27-hcai 候选增量（pending）
+
+固定上游 `4f41f253f4422753ce7ba16f7ad7ab5d0bdf05e5`、第一父 `72eef7887df3bbeb505cd09531dc3a4e7bd6bfa6`，保持待提交双亲合并。上游账户排除 `excluded_account_ids` 与 HCAI 审核多端点/TypeSafe/用户白名单共同保留；账户免审不豁免上游 image_safety/cyber_policy 留证。新增编译 target 保留 endpoint+engine 冻结隔离，clean cache/singleflight 的摘要包含端点配置，Stop 等待 HCAI 集群指标协程退出；三项交叉回归已添加但受离线模块限制未运行。
+
+首页/loading/法律页、插件设置写入与公开链路、广场渠道展示优先/独立官方价、菜单凭据隔离、CC Switch、支付兑换返利、MinIO/RequestTypeAsync=6、WeCom、DB 锁/OAuth 租约及认证/设置/运行时缓存失效保留。上游 Gemini 4 Argon/Carbon 官方常规价和 fallback 实际提高至每百万 $4/$20/$0.20、Priority 1.8 倍；保留定制不等于冻结扣费输入。Codex 导出删除旧键、usage 状态/图片费用导出、账户调度阈值随上游合入，locale 旧键与新增键并存。
+
+317/305 SQL 原样保留（12 个 HCAI 专属），Wire 源/生成、前端 lock/workspace 不变；Go 1.27.4 / Node 22.23.4 / pnpm 11.10.0 基线不变，x/image 升 v0.45.0，MinIO 依赖保留。HCAI CI/amd64 workflow 不变，上游 release.yml 继续删除。12 项 Python helper 测试与有限静态检查通过；完整 Go/前端、DB/多节点/支付/MinIO/UI 及远程 CI/Release/部署未验证。详见[合并记录](上游合并记录-0.2.27-hcai.md)、[部署前审查](部署前审查-0.2.27-hcai.md)、[净差异](上游净差异清单-0.2.27-hcai.md)、[待发布记录](版本发布记录-0.2.27-hcai.md)。以下/此前历史快照不改写。

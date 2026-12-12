@@ -1,5 +1,9 @@
 # HCAI 自定义功能与内容清单
 
+## 2026-12-13 0.2.29-hcai 候选
+
+CC Switch 的 Codex HTTP 和 WebSocket 均使用单一 `/v1` 地址。批量换址保留行锁、倍率历史清理和身份失效，兼容 Ollama 多协议地址及 OpenAI 自定义中转档位设置。账户用量同时展示 Key 和订阅限制。详见[合并记录](上游合并记录-0.2.29-hcai.md)。
+
 ## 2026-11-27 首页页脚更新（基线 `169d306c0`）
 
 品牌静态首页、简版首页及默认回退首页的页脚展示公司全称 HONGKONG HUACHANG NETWORK TECHNOLOGY CO., LIMITED，并提供两个独立入口：用户协议 `https://api.hctopup.com/legal/terms`、隐私政策 `https://api.hctopup.com/legal/privacy`。Vue 首页的链接标签随中英文界面切换。入口直接使用现有法律页面路径，无新增路由、正文或设置。后台自定义首页 HTML 由后台配置维护。

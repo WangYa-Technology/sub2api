@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"database/sql"
 	"regexp"
 	"testing"
 	"time"
@@ -14,6 +15,31 @@ import (
 	"entgo.io/ent/dialect"
 	entsql "entgo.io/ent/dialect/sql"
 )
+
+type bulkAddressRecorder struct {
+	recordingSQLExecutor
+	db *sql.DB
+}
+
+func (e *bulkAddressRecorder) QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error) {
+	return e.db.QueryContext(ctx, query, args...)
+}
+
+func newBulkAddressRecorder(t *testing.T, ids ...int64) *bulkAddressRecorder {
+	t.Helper()
+	db, mock, err := sqlmock.New()
+	require.NoError(t, err)
+	t.Cleanup(func() {
+		defer db.Close()
+		require.NoError(t, mock.ExpectationsWereMet())
+	})
+	rows := sqlmock.NewRows([]string{"id", "base_url_changed"})
+	for _, id := range ids {
+		rows.AddRow(id, true)
+	}
+	mock.ExpectQuery(`(?s)SELECT id,.*FOR NO KEY UPDATE`).WillReturnRows(rows)
+	return &bulkAddressRecorder{recordingSQLExecutor{result: rowsAffectedResult(len(ids))}, db}
+}
 
 var upstreamBillingRateHistoryTestColumns = []string{
 	"id", "detected_at", "group_rate_multiplier", "user_rate_multiplier",
@@ -161,7 +187,7 @@ func TestBulkUpdateDeletesHistoryForChangedBaseURLsOnly(t *testing.T) {
 	mock.ExpectQuery(`(?s)`+regexp.QuoteMeta("SELECT id,")+`.*`+regexp.QuoteMeta("FOR NO KEY UPDATE")).
 		WithArgs(`{27,28}`, payload).
 		WillReturnRows(sqlmock.NewRows([]string{"id", "base_url_changed"}).AddRow(int64(27), true).AddRow(int64(28), false))
-	mock.ExpectExec(`(?s)`+regexp.QuoteMeta("UPDATE accounts SET credentials = COALESCE(credentials, '{}'::jsonb) || $1::jsonb")+`.*`+regexp.QuoteMeta("WHERE id = ANY($2)")).
+	mock.ExpectExec(`(?s)UPDATE accounts SET credentials = CASE WHEN platform = 'ollama_cloud'.*`+regexp.QuoteMeta("ELSE COALESCE(credentials, '{}'::jsonb) || $1::jsonb END")+`.*`+regexp.QuoteMeta("WHERE id = ANY($2)")).
 		WithArgs(payload, `{27,28}`).
 		WillReturnResult(sqlmock.NewResult(0, 2))
 	mock.ExpectExec(regexp.QuoteMeta("DELETE FROM account_upstream_billing_rate_events")).

@@ -1,13 +1,13 @@
 # sub2api 项目开发指南
 
-> 本文档记录项目环境配置、常见坑点和注意事项，供 Claude Code 和团队成员参考。
+> 以下 Windows 环境和常见问题来自上游示例。HCAI 使用 [开发规范](docs/hcai-dev/开发规范.md)及[版本发布规范](docs/hcai-dev/版本发布规范.md)，禁止将示例配置用于生产。
 
 ## 一、项目基本信息
 
 | 项目 | 说明 |
 |------|------|
 | **上游仓库** | Wei-Shaw/sub2api |
-| **Fork 仓库** | bayma888/sub2api-bmai |
+| **Fork 仓库** | WangYa-Technology/sub2api |
 | **技术栈** | Go 后端 (Ent ORM + Gin) + Vue3 前端 (pnpm) |
 | **数据库** | PostgreSQL 16 + Redis |
 | **包管理** | 后端: go modules, 前端: **pnpm**（不是 npm） |
@@ -43,33 +43,25 @@ npm install -g pnpm
 
 ## 三、CI/CD 流水线
 
-### GitHub Actions Workflows
+### HCAI 检查与发行
 
-| Workflow | 触发条件 | 检查内容 |
-|----------|----------|----------|
-| **backend-ci.yml** | push, pull_request | 单元测试 + 集成测试 + golangci-lint v2.13 |
-| **security-scan.yml** | push, pull_request, 每周一 | govulncheck + gosec + pnpm audit |
-| **release.yml** | tag `v*` | 构建发布（PR 不触发） |
-
-### CI 要求
-
-- Go 版本必须是 **1.27.4**：三个 workflow 都用 `go-version-file: backend/go.mod` 取版本，随后硬断言 `go version | grep -q 'go1.27.4'`。升级 Go 时要同时改 `backend/go.mod`、`backend-ci.yml`（两处）、`release.yml`、`security-scan.yml` 里的这句断言，**以及三个 Dockerfile 里的 Go 构建镜像**（`Dockerfile` / `deploy/Dockerfile` 的 `ARG GOLANG_IMAGE`、`backend/Dockerfile` 的 `FROM golang:`）。前者漏了 CI 会在版本校验步骤直接失败；**后者漏了 CI 不会报，而是等到有人用这些 Dockerfile 构建时才失败**（`go.mod requires go >= X (running Y; GOTOOLCHAIN=local)`）。
-- 前端使用 `pnpm install --frozen-lockfile`，必须提交 `pnpm-lock.yaml`
+- [ci.yml](.github/workflows/ci.yml) 对面向 dev 和 main 的 PR 执行 Backend checks 和 Frontend checks，也支持手动触发。集成测试另行执行。
+- [amd-linux-release.yml](.github/workflows/amd-linux-release.yml) 在 main 发布门控后生成正式包。不得直接推送标签发版。
+- Go 版本从 backend/go.mod 读取，当前为 1.27.5。升级时同步根目录、backend 与 deploy 三份 Dockerfile。非容器前端使用 Node 22.23.4、pnpm 11.10.0，提交工作区覆盖配置和锁文件。
 
 ### 本地测试命令
 
+从仓库根目录执行，集成测试须另备隔离环境并确认没有因缺 Docker 跳过。
+
 ```bash
-# 后端单元测试
-cd backend && go test -tags=unit ./...
-
-# 后端集成测试
-cd backend && go test -tags=integration ./...
-
-# 代码质量检查
-cd backend && golangci-lint run ./...
-
-# 前端依赖安装（必须用 pnpm）
-cd frontend && pnpm install
+pnpm --dir frontend install --frozen-lockfile
+pnpm --dir frontend run lint:check
+pnpm --dir frontend run typecheck
+pnpm --dir frontend run test:run
+pnpm --dir frontend run build
+(cd backend && go test -tags=unit ./... && go test ./...)
+(cd backend && CGO_ENABLED=0 go build -o /tmp/hcai-check ./cmd/server)
+(cd backend && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -tags embed -o /tmp/hcai-check-embed ./cmd/server)
 ```
 
 ## 四、常见坑点 & 解决方案

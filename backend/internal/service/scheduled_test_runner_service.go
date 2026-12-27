@@ -120,6 +120,13 @@ func (s *ScheduledTestRunnerService) runScheduled() {
 		return
 	}
 
+	s.runDuePlans()
+}
+func (s *ScheduledTestRunnerService) runDuePlans() {
+	parent := s.runCtx
+	if parent == nil {
+		parent = context.Background()
+	}
 	ctx, cancel := context.WithTimeout(parent, 5*time.Minute)
 	defer cancel()
 	release, acquired := tryAcquireSingletonLeaderLock(ctx, s.lockCache, s.db, scheduledTestRunnerLeaderLockKey, s.instanceID, scheduledTestRunnerLeaderLockTTL)

@@ -264,7 +264,7 @@ func (h *AsyncImageHandler) run(taskID, platform string, taskCtx *gin.Context, r
 			h.recordOpsOutcome(taskCtx, http.StatusBadGateway, wrapImageTaskError(taskErr))
 			return
 		}
-		completion, err := h.tasks.Complete(context.Background(), taskID, statusCode, json.RawMessage(body))
+		completion, err := h.tasks.CompleteWithOutcome(context.Background(), taskID, statusCode, json.RawMessage(body))
 		if err != nil {
 			logger.L().Error("image_task.complete_store_failed", zap.String("task_id", taskID), zap.Error(err))
 			taskErr := imageTaskErrorPayload("api_error", "failed to persist image task result")

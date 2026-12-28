@@ -224,7 +224,7 @@ func TestImageTaskServiceCompleteOffloadsToStorage(t *testing.T) {
 
 	b64 := base64.StdEncoding.EncodeToString(pngBytes)
 	result := json.RawMessage(`{"created":1,"data":[{"b64_json":"` + b64 + `"}]}`)
-	completion, err := svc.Complete(context.Background(), created.ID, http.StatusOK, result)
+	completion, err := svc.CompleteWithOutcome(context.Background(), created.ID, http.StatusOK, result)
 	require.NoError(t, err)
 	require.Equal(t, ImageTaskStatusCompleted, completion.Status)
 
@@ -248,7 +248,7 @@ func TestImageTaskServiceCompleteOffloadFailureMarksFailed(t *testing.T) {
 
 	b64 := base64.StdEncoding.EncodeToString(pngBytes)
 	result := json.RawMessage(`{"data":[{"b64_json":"` + b64 + `"}]}`)
-	completion, err := svc.Complete(context.Background(), created.ID, http.StatusOK, result)
+	completion, err := svc.CompleteWithOutcome(context.Background(), created.ID, http.StatusOK, result)
 	require.NoError(t, err)
 	require.Equal(t, ImageTaskStatusFailed, completion.Status)
 	require.Equal(t, http.StatusBadGateway, completion.HTTPStatus)
@@ -295,7 +295,7 @@ func TestImageTaskServiceCompletePrivateURLMarksFailed(t *testing.T) {
 	require.NoError(t, err)
 
 	result := json.RawMessage(`{"data":[{"url":"` + internal.URL + `/a.gif"}]}`)
-	completion, err := svc.Complete(context.Background(), created.ID, http.StatusOK, result)
+	completion, err := svc.CompleteWithOutcome(context.Background(), created.ID, http.StatusOK, result)
 	require.NoError(t, err)
 	require.NotNil(t, completion)
 

@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Wei-Shaw/sub2api/internal/config"
 	"github.com/stretchr/testify/require"
 )
 
@@ -191,6 +192,25 @@ func TestMaintainProcessHeartbeat_DelegatesPrefix(t *testing.T) {
 	svc := NewConcurrencyService(cache)
 	require.NoError(t, svc.maintainProcessHeartbeat(context.Background()))
 	require.Equal(t, RequestIDPrefix(), cache.cleanupPrefix)
+}
+
+func TestProvideConcurrencyServiceStartupSlotCleanupSwitch(t *testing.T) {
+	t.Setenv(SkipStartupSlotCleanupEnv, "")
+	cfg := &config.Config{}
+	cache := &trackingConcurrencyCache{}
+	defer ProvideConcurrencyService(cache, nil, cfg).Stop()
+	require.Equal(t, RequestIDPrefix(), cache.cleanupPrefix, "registers heartbeat on cold boot")
+
+	cfg.Gateway.Scheduling.SkipStartupSlotCleanup = true
+	cache = &trackingConcurrencyCache{}
+	defer ProvideConcurrencyService(cache, nil, cfg).Stop()
+	require.Equal(t, RequestIDPrefix(), cache.cleanupPrefix, "heartbeat remains active when startup sweep is disabled")
+
+	cfg.Gateway.Scheduling.SkipStartupSlotCleanup = false
+	t.Setenv(SkipStartupSlotCleanupEnv, "1")
+	cache = &trackingConcurrencyCache{}
+	defer ProvideConcurrencyService(cache, nil, cfg).Stop()
+	require.Equal(t, RequestIDPrefix(), cache.cleanupPrefix, "replacement worker must register its own heartbeat")
 }
 
 func TestAcquireAccountSlot_Success(t *testing.T) {

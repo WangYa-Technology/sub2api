@@ -1,5 +1,9 @@
 # HCAI 全量差异和提交附录
 
+## 2026-12-28 · 0.2.33-hcai 候选
+
+上游 `efc24fdc0`、第一父 `5bb871cd8`，相对上游 460 条、相对 dev 1050 条非 docs 差异。见[双向清单](上游净差异清单-0.2.33-hcai.md)。旧候选不作第一父，历史快照保留。详见[合并记录](上游合并记录-0.2.33-hcai.md)。
+
 ## 2026-11-27 首页页脚定制增量（基线 `169d306c0`）
 
 本次源码范围为 `frontend/public/hcai/page.html`、`frontend/src/views/HomeView.vue` 及中英文 `frontend/src/i18n/locales/{en,zh}/landing.ts`。改动为公司版权与现有法律页面链接，历史上游基线与统计保留。行为及验证见 [HCAI 自定义功能清单](HCAI自定义功能清单.md)。

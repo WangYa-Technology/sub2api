@@ -40,7 +40,9 @@ func TestTokenStatsPostgresSemantics(t *testing.T) {
 	a := out.Items[0]
 	require.Equal(t, "a", a.Model)
 	require.Equal(t, int64(4), a.RequestCount)
-	require.InDelta(t, 65, *a.AvgTokensPerSec, 0.001, "average of per-request speeds, not ratio of sums")
+	// Only the two positive-output rows contribute: 400 tokens over 11 seconds.
+	require.NotNil(t, a.AvgTokensPerSec)
+	require.Equal(t, 36.36, *a.AvgTokensPerSec, "duration-weighted TPS rounded to two decimals")
 	require.InDelta(t, 20, *a.AvgFirstTokenMs, 0.001)
 	require.Equal(t, int64(400), a.TotalOutputTokens)
 	require.Equal(t, int64(3733), a.AvgDurationMs)

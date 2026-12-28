@@ -733,10 +733,6 @@ func sameUpstreamProtocolIdentity(expected, current *Account) bool {
 	return true
 }
 
-func sameOptionalInt64(left, right *int64) bool {
-	return left == nil && right == nil || left != nil && right != nil && *left == *right
-}
-
 func sameUpstreamQuotaProxy(proxyID *int64, expected, current *Proxy) bool {
 	if proxyID == nil {
 		return true
